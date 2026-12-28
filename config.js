@@ -12,7 +12,7 @@ export const siteConfig = Object.freeze({
     phone: '+91 93601 08408', location: 'Tamil Nadu, India',
   }),
   socials: Object.freeze([
-    { name: 'GitHub', url: 'https://github.com/4techno' },
+    { name: 'GitHub', url: 'https://github.com/4techengineering' },
     { name: 'LinkedIn', url: 'https://www.linkedin.com/in/mohammed-vashir-793b89378/' },
     { name: 'Instagram', url: 'https://www.instagram.com/_.herculex._/' },
     { name: 'Reddit', url: 'https://www.reddit.com/user/mohammedvashir75/' },

@@ -201,7 +201,7 @@ export default function ContactSection() {
                   </svg>
                 </a>
                 <a
-                  href={siteConfig.socials.find((s) => s.name === 'GitHub')?.url || 'https://github.com/4techno'}
+                  href={siteConfig.socials.find((s) => s.name === 'GitHub')?.url || 'https://github.com/4techengineering'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white hover:border-ember hover:bg-white/10 transition-all duration-300"

@@ -311,7 +311,7 @@ export default function StaggeredMenu() {
               </li>
               <li className="sm-socials-item">
                 <a
-                  href={siteConfig.socials.find(s => s.name === 'GitHub')?.url || 'https://github.com/4techno'}
+                  href={siteConfig.socials.find(s => s.name === 'GitHub')?.url || 'https://github.com/4techengineering'}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="sm-socials-link text-white hover:text-ember transition-colors"
