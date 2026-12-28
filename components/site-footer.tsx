@@ -1,5 +1,5 @@
-import JmFooter from './jm/jm-footer';
+import NestFooter from './nestjs/nest-footer';
 
 export default function SiteFooter() {
-  return <JmFooter />;
+  return <NestFooter />;
 }

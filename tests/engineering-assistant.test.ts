@@ -28,6 +28,7 @@ test('explicit LC and free-space inputs produce dimensioned calculations, not pe
   assert.equal(lc.calculations[0]?.units, 'Hz');
   assert.equal(lc.calculations[0]?.result, '159155');
   assert.equal(validEngineeringReply(lc), true);
+  assert.equal(buildLocalEngineeringReply('Calculate resonance for L=10 uH and C=100 nF').calculations[0]?.result, '159155');
   const fspl = buildLocalEngineeringReply('Calculate FSPL: d=100 m, f=2.4 GHz');
   assert.equal(fspl.calculations[0]?.units, 'dB');
   assert.match(fspl.calculations[0]?.assumptions.join(' ') || '', /far-field/);

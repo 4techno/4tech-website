@@ -66,6 +66,29 @@ try {
   await test('Owner can query quotations for orders', true, () => getDocs(query(collectionGroup(owner, 'quotes'), orderBy('createdAt', 'desc'))));
   await test('Customer cannot query all customer quotations', false, () => getDocs(query(collectionGroup(alice, 'quotes'), orderBy('createdAt', 'desc'))));
 
+  const workbenchRef = (db, id = 'trace', uid = 'alice') => doc(db, 'users', uid, 'workbench', id);
+  const workbenchData = () => ({ kind: 'observe', title: 'Bench trace', payload: JSON.stringify({ csv: 'time,value\n0,1\n1,2' }), schemaVersion: 1, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+  await test('Workbench verified customer creates own record', true, () => setDoc(workbenchRef(alice), workbenchData()));
+  await test('Workbench customer reads own record', true, () => getDoc(workbenchRef(alice)));
+  await test('Workbench customer lists own recent records', true, () => getDocs(query(collection(alice, 'users', 'alice', 'workbench'), orderBy('updatedAt', 'desc'))));
+  for (const [label, db] of [['anonymous', anonymous], ['different customer', bob], ['founder', owner]]) {
+    await test('Workbench ' + label + ' cannot read another account record', false, () => getDoc(workbenchRef(db)));
+    await test('Workbench ' + label + ' cannot list another account records', false, () => getDocs(collection(db, 'users', 'alice', 'workbench')));
+    await test('Workbench ' + label + ' cannot create another account record', false, () => setDoc(workbenchRef(db, 'forged'), workbenchData()));
+    await test('Workbench ' + label + ' cannot update another account record', false, () => updateDoc(workbenchRef(db), { title: 'Changed', updatedAt: serverTimestamp() }));
+    await test('Workbench ' + label + ' cannot delete another account record', false, () => deleteDoc(workbenchRef(db)));
+  }
+  await test('Workbench unverified account cannot read own record', false, () => getDoc(workbenchRef(unverified, 'trace', 'unverified')));
+  await test('Workbench unverified account cannot write own record', false, () => setDoc(workbenchRef(unverified, 'trace', 'unverified'), workbenchData()));
+  await test('Workbench founder cannot query all user records', false, () => getDocs(collectionGroup(owner, 'workbench')));
+  for (const [label, patch] of [['kind', { kind: 'owner' }], ['schema version', { schemaVersion: 2 }], ['string schema', { schemaVersion: '1' }], ['empty title', { title: '' }], ['long title', { title: 'x'.repeat(121) }], ['long payload', { payload: 'x'.repeat(48001) }], ['object payload', { payload: {} }], ['creation time', { createdAt: past }], ['update time', { updatedAt: past }], ['extra fields', { owner: true }]]) {
+    await test('Workbench rejects invalid ' + label, false, () => setDoc(workbenchRef(alice, 'invalid-' + label.replaceAll(' ', '-')), { ...workbenchData(), ...patch }));
+  }
+  await test('Workbench customer updates record content', true, () => updateDoc(workbenchRef(alice), { title: 'Revised trace', payload: JSON.stringify({ csv: 'time,value\n0,2\n1,3' }), updatedAt: serverTimestamp() }));
+  await test('Workbench creation timestamp is immutable', false, () => updateDoc(workbenchRef(alice), { createdAt: serverTimestamp(), updatedAt: serverTimestamp() }));
+  await test('Workbench kind is immutable', false, () => updateDoc(workbenchRef(alice), { kind: 'deploy', updatedAt: serverTimestamp() }));
+  await test('Workbench customer deletes own record', true, () => deleteDoc(workbenchRef(alice)));
+
   const createRequest = (db, patch = {}, uid = 'alice') => setDoc(requestRef(db, uid, `new-${++sequence}`), { ...requestData(), ...patch });
 
   await test('Verified customer can create their enquiry', true, () => createRequest(alice));

@@ -57,8 +57,8 @@
   .tech-intro__corner { display: none; }
 }
 
-html { overflow-x: hidden; max-width: 100%; }
-body.jm-body { background: var(--void); color: var(--cloud); overflow-x: hidden; max-width: 100%; }
+html { overflow-x: clip; max-width: 100%; }
+body.jm-body { background: var(--void); color: var(--cloud); overflow-x: clip; max-width: 100%; }
 body.jm-body :is(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--ember); outline-offset: 4px; }
 .jm-home { background: var(--void); color: var(--cloud); overflow-x: hidden; max-width: 100%; }
 .jm-home .jm-shell { width: min(100% - 2 * clamp(20px, 5vw, 82px), 1320px); margin-inline: auto; }

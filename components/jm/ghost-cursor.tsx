@@ -8,7 +8,7 @@ export default function GhostCursor() {
 
   useEffect(() => {
     // Only run on desktop devices with fine pointer (no touch/coarse devices)
-    if (typeof window === 'undefined' || window.matchMedia('(pointer: coarse)').matches) {
+    if (typeof window === 'undefined' || window.matchMedia('(pointer: coarse), (prefers-reduced-motion: reduce)').matches) {
       return;
     }
 
@@ -23,7 +23,6 @@ export default function GhostCursor() {
     let ringY = -100;
     let hasMoved = false;
     let isHovering = false;
-    let isMouseDown = false;
     let isOffscreen = true;
 
     const interactiveSelectors = 'a, button, input, textarea, select, [role="button"], [data-magnetic], .ed-service-card, .exp-item, .project-card, [tabindex="0"]';
@@ -33,16 +32,18 @@ export default function GhostCursor() {
       isOffscreen = false;
       mouseX = e.clientX;
       mouseY = e.clientY;
+      if (!animationFrameId) { lastTime = performance.now(); animationFrameId = requestAnimationFrame(render); }
 
       const target = e.target as HTMLElement | null;
 
-      // Yield cursor to the specialized magnetic badge when inside #tools
-      if (target && target.closest('#tools')) {
+      // Specialized preview and copy surfaces own their local pointer treatment.
+      if (target && target.closest('[data-cursor-surface]')) {
+        isOffscreen = true;
         document.body.classList.add('cursor-hidden');
         return;
       }
 
-      // Update Center Dot instantly with 0ms latency for precision sub-pixel tracking
+      // Keep the pointer dot aligned without triggering React renders.
       dot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0px) translate(-50%, -50%)`;
 
       // Check if hovering over interactive elements
@@ -62,17 +63,16 @@ export default function GhostCursor() {
     };
 
     const handleMouseDown = () => {
-      isMouseDown = true;
       document.body.classList.add('cursor-active');
     };
 
     const handleMouseUp = () => {
-      isMouseDown = false;
       document.body.classList.remove('cursor-active');
     };
 
     const handleMouseLeave = () => {
       isOffscreen = true;
+      cancelAnimationFrame(animationFrameId); animationFrameId = 0;
       document.body.classList.add('cursor-hidden');
     };
 
@@ -86,15 +86,15 @@ export default function GhostCursor() {
     window.addEventListener('mouseup', handleMouseUp, { passive: true });
     document.addEventListener('mouseleave', handleMouseLeave);
     document.addEventListener('mouseenter', handleMouseEnter);
+    document.addEventListener('visibilitychange', handleMouseLeave);
 
-    // Max frame rate render loop with high-frequency spring lerp (60Hz / 120Hz / 144Hz / 240Hz monitor support)
-    let animationFrameId: number;
+    // Schedule frames only while the ring is approaching the pointer.
+    let animationFrameId = 0;
     let lastTime = performance.now();
 
     const render = (time: number) => {
-      animationFrameId = requestAnimationFrame(render);
-
-      if (!hasMoved || isOffscreen) return;
+      animationFrameId = 0;
+      if (!hasMoved || isOffscreen || document.hidden) return;
 
       const delta = Math.min((time - lastTime) / 1000, 0.1);
       lastTime = time;
@@ -105,9 +105,8 @@ export default function GhostCursor() {
       ringY += (mouseY - ringY) * factor;
 
       ring.style.transform = `translate3d(${ringX.toFixed(2)}px, ${ringY.toFixed(2)}px, 0px) translate(-50%, -50%)`;
+      if (Math.abs(mouseX - ringX) + Math.abs(mouseY - ringY) > .2) animationFrameId = requestAnimationFrame(render);
     };
-
-    animationFrameId = requestAnimationFrame(render);
 
     return () => {
       cancelAnimationFrame(animationFrameId);
@@ -116,6 +115,7 @@ export default function GhostCursor() {
       window.removeEventListener('mouseup', handleMouseUp);
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
+      document.removeEventListener('visibilitychange', handleMouseLeave);
       document.body.classList.remove('cursor-hover', 'cursor-active', 'cursor-hidden');
     };
   }, []);

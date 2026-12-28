@@ -21,7 +21,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: siteUrl('/resume/sabeel-ahamed'), changeFrequency: 'monthly', priority: 0.8, lastModified: now },
     { url: siteUrl('/resume/yashwanth-c'), changeFrequency: 'monthly', priority: 0.8, lastModified: now },
     { url: siteUrl('/ideas'), changeFrequency: 'monthly', priority: 0.8, lastModified: now },
+    ...['/tools', '/tools/observe', '/tools/devtools', '/tools/deploy', '/docs'].map(path => ({ url: siteUrl(path), changeFrequency: 'monthly' as const, priority: 0.7, lastModified: now })),
     { url: siteUrl('/privacy'), changeFrequency: 'yearly', priority: 0.2, lastModified: now },
+    { url: siteUrl('/terms'), changeFrequency: 'yearly', priority: 0.2, lastModified: now },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map(p => ({
