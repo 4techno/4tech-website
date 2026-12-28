@@ -33,6 +33,25 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && request.resource.data.updatedAt == request.time;
       allow delete: if false;
+      // Private engineering workbench records. Founder privileges do not grant
+      // access to another user's imported measurements or release drafts.
+      match /workbench/{id} {
+        function validWorkbench(data) {
+          return data.keys().hasAll(['kind', 'title', 'payload', 'schemaVersion', 'createdAt', 'updatedAt'])
+            && data.keys().hasOnly(['kind', 'title', 'payload', 'schemaVersion', 'createdAt', 'updatedAt'])
+            && data.kind in ['observe', 'devtools', 'deploy']
+            && bounded(data.title, 1, 120) && bounded(data.payload, 2, 48000)
+            && data.schemaVersion == 1 && data.schemaVersion is int
+            && data.createdAt is timestamp && data.updatedAt == request.time;
+        }
+        allow read: if customer(uid) && verified();
+        allow create: if customer(uid) && verified() && validWorkbench(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+        allow update: if customer(uid) && verified() && validWorkbench(request.resource.data)
+          && request.resource.data.kind == resource.data.kind
+          && request.resource.data.createdAt == resource.data.createdAt;
+        allow delete: if customer(uid) && verified();
+      }
       match /requests/{rid} {
         allow read: if participant(uid);
         allow create: if customer(uid) && verified() && validRequest(request.resource.data);

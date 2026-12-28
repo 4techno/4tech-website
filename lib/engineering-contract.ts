@@ -141,7 +141,7 @@ type CalculationAttempt = { calculation?: EngineeringCalculation; question?: str
 function explicitCalculation(message: string): CalculationAttempt {
   const query = message.toLowerCase();
   try {
-    if (/\blc\b|resonan(?:ce|t)\s+frequen/.test(query)) {
+    if (/\blc\b|resonan(?:ce|t)\s+frequen|resonance.*\bL\s*=/i.test(message)) {
       const l = quantity(message, "L", { H: 1, mH: 1e-3, uH: 1e-6, "µH": 1e-6, "μH": 1e-6, nH: 1e-9 });
       const c = quantity(message, "C", { F: 1, mF: 1e-3, uF: 1e-6, "µF": 1e-6, "μF": 1e-6, nF: 1e-9, pF: 1e-12 });
       if (l === undefined || c === undefined) return { question: "For LC resonance, provide both L and C with units, for example: L=10 uH, C=100 nF." };
